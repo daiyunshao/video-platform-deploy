@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>视频投稿平台 - 部署文档</title>
+<style>
+body { font-family: "Microsoft YaHei", sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; line-height: 1.8; }
+h1 { color: #333; border-bottom: 2px solid #7c3aed; padding-bottom: 10px; }
+h2 { color: #7c3aed; margin-top: 30px; }
+h3 { color: #555; }
+table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+th { background-color: #7c3aed; color: white; }
+tr:nth-child(even) { background-color: #f9f9f9; }
+code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: Consolas, monospace; }
+pre { background: #1e1e1e; color: #d4d4d4; padding: 15px; border-radius: 5px; overflow-x: auto; }
+.warning { background: #fff3cd; border-left: 4px solid #ffc107; padding: 10px 15px; margin: 15px 0; }
+.success { background: #d4edda; border-left: 4px solid #28a745; padding: 10px 15px; margin: 15px 0; }
+</style>
+</head>
+<body>
+
+<h1>📺 视频投稿平台 - 部署文档</h1>
+<p><strong>版本：</strong>1.0.0 &nbsp;&nbsp; <strong>更新日期：</strong>2025年12月25日</p>
+
+<h2>一、技术栈</h2>
+<table>
+<tr><th>类别</th><th>技术</th><th>版本要求</th></tr>
+<tr><td>框架</td><td>Next.js (App Router)</td><td>15.5+</td></tr>
+<tr><td>语言</td><td>TypeScript</td><td>5.0+</td></tr>
+<tr><td>运行时</td><td>Node.js</td><td>18.17+</td></tr>
+<tr><td>样式</td><td>Tailwind CSS</td><td>3.4+</td></tr>
+<tr><td>数据库</td><td>Supabase 或 MySQL</td><td>MySQL 5.7+</td></tr>
+<tr><td>认证</td><td>JWT (jose)</td><td>-</td></tr>
+<tr><td>密码加密</td><td>bcryptjs</td><td>12轮加盐</td></tr>
+</table>
+
+<div class="warning">
+<strong>⚠️ 重要：</strong>本应用基于 Node.js，<strong>不支持 PHP 环境</strong>。需要支持 Node.js 的服务器环境。
+</div>
+
+<h2>二、环境要求</h2>
+<table>
+<tr><th>项目</th><th>最低要求</th><th>推荐配置</th></tr>
+<tr><td>Node.js</td><td>18.17+</td><td>20.x LTS</td></tr>
+<tr><td>服务器内存</td><td>512MB</td><td>1GB+</td></tr>
+<tr><td>数据库</td><td>MySQL 5.7+ 或 Supabase</td><td>MySQL 8.0</td></tr>
+<tr><td>操作系统</td><td>Linux / Windows Server</td><td>Ubuntu 22.04</td></tr>
+</table>
+
+<h3>推荐部署方式</h3>
+<ul>
+<li>宝塔面板 + PM2 管理器</li>
+<li>Vercel（免费托管）</li>
+<li>Railway / Render</li>
+<li>自建 Node.js 服务器</li>
+</ul>
+
+<h2>三、目录结构</h2>
+<pre>
+├── src/
+│   ├── app/                  # 页面路由
+│   │   ├── admin/           # 管理后台
+│   │   │   ├── dashboard/   # 数据总览
+│   │   │   ├── submissions/ # 投稿管理
+│   │   │   ├── invites/     # 邀请码管理
+│   │   │   ├── videos/      # 影视管理
+│   │   │   ├── parse/       # 解析线路管理
+│   │   │   ├── records/     # 解析记录
+│   │   │   └── settings/    # 系统设置
+│   │   ├── vip/             # VIP影视库
+│   │   │   ├── library/     # 影视列表
+│   │   │   ├── watch/       # 播放页
+│   │   │   ├── parse/       # VIP解析
+│   │   │   └── history/     # 观看记录
+│   │   ├── api/             # API接口
+│   │   ├── setup/           # 数据库配置向导
+│   │   └── login/           # 管理员登录
+│   ├── components/          # UI组件库
+│   ├── lib/                 # 核心逻辑
+│   │   ├── actions.ts       # Server Actions
+│   │   ├── db.ts            # 数据库封装
+│   │   ├── session.ts       # 会话管理
+│   │   └── vip-actions.ts   # VIP业务逻辑
+│   └── middleware.ts        # 路由鉴权中间件
+├── .next/                   # 构建产物
+├── package.json             # 依赖配置
+└── .env.local               # 环境变量（自动生成）
+</pre>
+
+<h2>四、部署流程</h2>
+
+<h3>步骤 1：上传文件</h3>
+<p>将 <code>video-platform-deploy.zip</code> 上传到服务器并解压：</p>
+<pre>
+unzip video-platform-deploy.zip -d /www/wwwroot/video-platform
+cd /www/wwwroot/video-platform
+</pre>
+
+<h3>步骤 2：安装依赖</h3>
+<pre>npm install</pre>
+
+<h3>步骤 3：启动服务</h3>
+<pre>
+# 开发模式（调试用）
+npm run dev
+
+# 生产模式
+npm run build
+npm run start
+
+# 指定端口
+PORT=8080 npm run start
+</pre>
+
+<h3>步骤 4：配置数据库</h3>
+<p>访问 <code>http://你的域名:3000/setup</code> 进入配置向导</p>
+
+<div class="success">
+<strong>✅ 配置向导自动完成：</strong>
+<ul>
+<li>生成 SESSION_SECRET 密钥</li>
+<li>写入数据库配置到 .env.local</li>
+<li>创建所有 8 张数据表</li>
+<li>插入默认配置数据</li>
+</ul>
+</div>
+
+<h3>步骤 5：重启服务</h3>
+<p>配置保存后需重启服务使配置生效。</p>
+
+<h2>五、功能模块</h2>
+<table>
+<tr><th>模块</th><th>路径</th><th>功能说明</th></tr>
+<tr><td>首页</td><td>/</td><td>视频投稿表单，用户提交视频链接</td></tr>
+<tr><td>登录</td><td>/login</td><td>管理员登录（默认密码：admin123）</td></tr>
+<tr><td>数据总览</td><td>/admin/dashboard</td><td>统计数据、访客信息、IP地域分布</td></tr>
+<tr><td>投稿管理</td><td>/admin/submissions</td><td>审核投稿、设置奖励、数据导出</td></tr>
+<tr><td>邀请码</td><td>/admin/invites</td><td>生成/管理VIP邀请码</td></tr>
+<tr><td>影视管理</td><td>/admin/videos</td><td>添加/编辑VIP影视内容</td></tr>
+<tr><td>解析线路</td><td>/admin/parse</td><td>配置VIP视频解析接口</td></tr>
+<tr><td>解析记录</td><td>/admin/records</td><td>查看用户解析历史</td></tr>
+<tr><td>系统设置</td><td>/admin/settings</td><td>修改管理员密码、表单选项</td></tr>
+<tr><td>VIP入口</td><td>/vip</td><td>邀请码验证/联系方式登录</td></tr>
+<tr><td>影视库</td><td>/vip/library</td><td>VIP专属影视列表</td></tr>
+<tr><td>播放页</td><td>/vip/watch/[id]</td><td>ArtPlayer播放器、剧集切换</td></tr>
+<tr><td>VIP解析</td><td>/vip/parse</td><td>全网VIP视频在线解析</td></tr>
+<tr><td>观看记录</td><td>/vip/history</td><td>续播、观看历史</td></tr>
+</table>
+
+<h2>六、数据库表结构</h2>
+<table>
+<tr><th>表名</th><th>说明</th></tr>
+<tr><td>submissions</td><td>用户投稿记录</td></tr>
+<tr><td>form_options</td><td>表单选项配置</td></tr>
+<tr><td>invite_codes</td><td>VIP邀请码</td></tr>
+<tr><td>vip_videos</td><td>VIP影视信息</td></tr>
+<tr><td>episodes</td><td>剧集/集数信息</td></tr>
+<tr><td>watch_history</td><td>观看进度记录</td></tr>
+<tr><td>parse_apis</td><td>解析接口配置</td></tr>
+<tr><td>parse_records</td><td>解析使用记录</td></tr>
+<tr><td>site_visits</td><td>网站访问统计</td></tr>
+</table>
+
+<h2>七、安全特性</h2>
+<table>
+<tr><th>安全项</th><th>实现方式</th></tr>
+<tr><td>密码存储</td><td>bcrypt 12轮哈希加盐</td></tr>
+<tr><td>会话管理</td><td>JWT Token + HttpOnly Cookie</td></tr>
+<tr><td>登录保护</td><td>5次失败锁定15分钟</td></tr>
+<tr><td>API限流</td><td>每IP每分钟30次请求</td></tr>
+<tr><td>VIP验证</td><td>Cookie + 服务端有效期校验</td></tr>
+<tr><td>路由保护</td><td>Middleware 统一鉴权</td></tr>
+</table>
+
+<h2>八、常见问题</h2>
+
+<h3>Q1: 如何修改管理员密码？</h3>
+<p>登录后访问 <code>/admin/settings</code>，在密码修改区域操作。</p>
+
+<h3>Q2: 忘记密码怎么办？</h3>
+<p>删除 <code>src/lib/admin-secrets.json</code> 文件，重启服务后密码重置为 <code>admin123</code>。</p>
+
+<h3>Q3: 如何更换端口？</h3>
+<pre>PORT=8080 npm run start</pre>
+
+<h3>Q4: 如何使用 PM2 管理？</h3>
+<pre>
+npm install -g pm2
+pm2 start npm --name "video-platform" -- run start
+pm2 save
+pm2 startup
+</pre>
+
+<h3>Q5: 如何配置反向代理（Nginx）？</h3>
+<pre>
+server {
+    listen 80;
+    server_name your-domain.com;
+    
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_cache_bypass $http_upgrade;
+    }
+}
+</pre>
+
+<h2>九、技术支持</h2>
+<p>如遇问题，请检查：</p>
+<ul>
+<li>Node.js 版本是否 ≥ 18.17</li>
+<li>数据库连接是否正常</li>
+<li>端口是否被占用</li>
+<li>查看控制台错误日志</li>
+</ul>
+
+<hr>
+<p style="text-align: center; color: #999;">文档生成时间：2025年12月25日</p>
+
+</body>
+</html>
